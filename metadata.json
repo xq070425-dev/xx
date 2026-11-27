@@ -1,0 +1,6 @@
+{
+  "name": "指尖悬丝 · 泉州提线木偶",
+  "description": "泉州提线木偶非遗技艺信息可视化与交互体验平台，涵盖生旦净末丑选角鉴赏、木偶拆解拼装与悬丝工艺解密、物理戏台演绎模拟及千年文化溯源。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

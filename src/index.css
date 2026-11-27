@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-calligraphy: 'Ma Shan Zheng', 'Noto Serif SC', serif;
+    --font-serif: 'Noto Serif SC', Georgia, serif;
+    --font-sans: 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: #1C1612;
+    background-color: #FBF8F1;
+  }
+}
+
+.font-calligraphy {
+  font-family: var(--font-calligraphy);
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle rice paper grain overlay */
+.paper-texture {
+  background-color: #FBF8F1;
+  background-image:
+    radial-gradient(rgba(166, 124, 62, 0.05) 1px, transparent 0),
+    radial-gradient(rgba(28, 22, 18, 0.03) 1px, transparent 0);
+  background-size: 32px 32px;
+  background-position: 0 0, 16px 16px;
+}
+
+/* Vermilion lacquer heritage backdrop */
+.vermilion-lacquer {
+  background-color: #D4341F;
+  background-image: radial-gradient(circle at 50% 40%, #E2442C 0%, #C62817 70%, #A91D0F 100%);
+}
+
+/* Custom subtle range slider styling */
+input[type="range"].puppet-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].puppet-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: #E7DFD1;
+}
+
+input[type="range"].puppet-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #C8321C;
+  border: 2px solid #FBF8F1;
+  margin-top: -6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].puppet-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
