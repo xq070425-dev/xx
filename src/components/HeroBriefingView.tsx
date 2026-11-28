@@ -57,75 +57,49 @@ export const HeroBriefingView: React.FC<HeroBriefingViewProps> = ({
 
   return (
     <div className="w-full">
-      {/* Screen 1 Inspiration: Vermilion Lacquer Exhibition Hero */}
-      <section className="relative w-full min-h-[78vh] vermilion-lacquer text-[#1C1612] flex flex-col items-center justify-center px-6 py-16 overflow-hidden">
-        {/* Subtle Min-Nan architectural & puppet line-art backdrop */}
-        <svg
+      {/* Screen 1: Min-Nan Parchment Puppeteer Hero */}
+      <section className="relative w-full min-h-[78vh] bg-[#F8F1E4] text-[#1C1612] flex items-center px-6 py-16 overflow-hidden border-b border-[#D8CBB8]">
+        <img
+          src="/assets/aistudio/image_dd30fa64.png"
+          alt=""
           aria-hidden="true"
-          viewBox="0 0 1200 680"
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-[0.14]"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          {/* Swallowtail Min-Nan Rooflines */}
-          <path
-            d="M 40 520 Q 190 470 340 510 L 580 510 Q 740 460 910 515 L 1160 500"
-            fill="none"
-            stroke="#FBF8F1"
-            strokeWidth="2"
-          />
-          <path
-            d="M 120 480 Q 220 430 330 465 M 820 468 Q 950 418 1090 462"
-            fill="none"
-            stroke="#FBF8F1"
-            strokeWidth="1.5"
-          />
-          {/* Giant Puppet Silhouette & Control Strings */}
-          <g transform="translate(600, 320)" stroke="#FBF8F1" fill="none" strokeWidth="1.6">
-            <line x1="-80" y1="-280" x2="-40" y2="-110" strokeDasharray="4 4" />
-            <line x1="0" y1="-290" x2="0" y2="-155" strokeDasharray="4 4" />
-            <line x1="80" y1="-280" x2="40" y2="-110" strokeDasharray="4 4" />
-            <line x1="-130" y1="-260" x2="-155" y2="-15" strokeDasharray="4 4" />
-            <line x1="130" y1="-260" x2="155" y2="-15" strokeDasharray="4 4" />
-            {/* Stylized Outline of Puppet Hat & Wide Sleeves */}
-            <circle cx="0" cy="-110" r="38" />
-            <ellipse cx="-60" cy="-140" rx="26" ry="12" transform="rotate(-14 -60 -140)" />
-            <ellipse cx="60" cy="-140" rx="26" ry="12" transform="rotate(14 60 -140)" />
-            <path d="M -50 -62 L -165 -20 L -152 30 L -42 2 L -46 115 L 46 115 L 42 2 L 152 30 L 165 -20 L 50 -62 Z" />
-            <path d="M -32 115 L -36 200 M 32 115 L 36 200" />
-          </g>
-        </svg>
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+        />
 
-        <div className="relative z-10 max-w-3xl mx-auto text-center flex flex-col items-center">
-          <p className="text-xs sm:text-sm tracking-[0.28em] text-[#FBF8F1]/90 font-medium mb-4">
-            国家级非物质文化遗产 · 泉州嘉礼戏信息可视化
-          </p>
+        <div className="relative z-10 w-full max-w-[1260px] mx-auto sm:px-6 lg:px-14">
+          <div className="max-w-[460px] mx-auto md:ml-36 lg:ml-40 xl:ml-48 md:mr-0 text-center md:text-left flex flex-col items-center md:items-start bg-[#F8F1E4]/80 md:bg-transparent backdrop-blur-[2px] md:backdrop-blur-none rounded-2xl p-6 sm:p-8 md:p-0">
+            <p className="text-xs sm:text-sm tracking-[0.28em] text-[#8E1C0E] font-semibold mb-4">
+              国家级非物质文化遗产 · 泉州嘉礼戏信息可视化
+            </p>
 
-          <h1 className="font-calligraphy text-6xl sm:text-7xl md:text-8xl text-[#19110D] leading-none tracking-wider drop-shadow-[0_2px_0_rgba(251,248,241,0.22)]">
-            指尖悬丝
-          </h1>
+            <h1 className="font-calligraphy text-6xl sm:text-7xl md:text-8xl text-[#19110D] leading-none tracking-wider">
+              指尖悬丝
+            </h1>
 
-          <p className="mt-5 font-editorial text-lg sm:text-xl text-[#19110D]/90 font-semibold tracking-wide max-w-xl text-balance">
-            解密泉州提线木偶非遗技艺——选角、造偶与戏台交互设计
-          </p>
+            <p className="mt-5 font-editorial text-lg sm:text-xl text-[#3B3028] font-semibold tracking-wide max-w-lg text-balance">
+              解密泉州提线木偶非遗技艺——选角、造偶与戏台交互设计
+            </p>
 
-          {/* Framed CTA matching reference screenshot 1 */}
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-5">
-            <button
-              type="button"
-              onClick={handleJoinTroupe}
-              className="group relative inline-flex items-center gap-3 px-9 py-3.5 bg-[#D93D26]/40 hover:bg-[#19110D] text-[#19110D] hover:text-[#FBF8F1] border-2 border-[#19110D] transition-all duration-200 font-editorial text-base font-semibold tracking-widest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBF8F1]"
-            >
-              <span>加入戏班</span>
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </button>
+            {/* Framed CTA */}
+            <div className="mt-9 flex flex-wrap items-center justify-center md:justify-start gap-4">
+              <button
+                type="button"
+                onClick={handleJoinTroupe}
+                className="group relative inline-flex items-center gap-3 px-9 py-3.5 bg-[#8E1C0E] hover:bg-[#731409] text-[#FBF8F1] border-2 border-[#8E1C0E] transition-all duration-200 font-editorial text-base font-semibold tracking-widest shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E1C0E]"
+              >
+                <span>加入戏班</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </button>
 
-            <button
-              type="button"
-              onClick={() => onNavigate('stage')}
-              className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-[#FBF8F1] border border-[#FBF8F1]/60 hover:bg-[#FBF8F1]/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBF8F1]"
-            >
-              <span>直入戏台试演</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('stage')}
+                className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-[#8E1C0E] bg-[#FBF8F1]/90 hover:bg-white border border-[#8E1C0E]/50 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E1C0E]"
+              >
+                <span>直入戏台试演</span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
