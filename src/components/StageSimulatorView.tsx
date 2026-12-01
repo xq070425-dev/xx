@@ -344,6 +344,21 @@ export const StageSimulatorView: React.FC<StageSimulatorViewProps> = ({
                   showPaddle={true}
                   robeColorOverride={robeColorOverride ?? undefined}
                   showProp={showProp}
+                  articulatedSheetSrc={
+                    role.id === 'zhongkui'
+                      ? '/assets/aistudio/2bc612cf691f6431e651b2afc48b258f_ed47796a.jpg'
+                      : undefined
+                  }
+                  caishenSheetSrc={
+                    role.id === 'caishen'
+                      ? '/assets/aistudio/769e7bb6e9f9cf00861d70cb147a07b9_0ebe9e49.jpg'
+                      : undefined
+                  }
+                  wenchouSheetSrc={
+                    role.id === 'wenchou'
+                      ? '/assets/aistudio/5760dcd65a50a63c456cdb033806a707_ca8e8ea2.png'
+                      : undefined
+                  }
                   onPaddlePointerDown={handlePaddlePointerDown}
                 />
               </div>

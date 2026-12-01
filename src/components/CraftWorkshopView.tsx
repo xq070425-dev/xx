@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, Layers, RotateCcw, Sparkles } from 'lucide-react';
 import {
   ASSEMBLY_PARTS,
@@ -14,6 +14,10 @@ import {
   RiggingStringNode,
 } from '../types/puppet';
 import { PuppetVector } from './PuppetVector';
+import {
+  loadZhongkuiExplodedParts,
+  ZhongkuiExplodedParts,
+} from './UploadedPuppetImage';
 
 interface CraftWorkshopViewProps {
   selectedRoleId: PuppetRoleId;
@@ -47,6 +51,19 @@ export const CraftWorkshopView: React.FC<CraftWorkshopViewProps> = ({
   const [assembledParts, setAssembledParts] = useState<AssemblyPartId[]>(['head']);
   const [activePartId, setActivePartId] = useState<AssemblyPartId>('head');
   const [activeCraftStep, setActiveCraftStep] = useState<number>(4);
+  const [sheetParts, setSheetParts] = useState<ZhongkuiExplodedParts | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    loadZhongkuiExplodedParts()
+      .then((parts) => {
+        if (active) setSheetParts(parts);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // String rigging state
   const [activeStringId, setActiveStringId] = useState<string>('head-center');
@@ -187,7 +204,7 @@ export const CraftWorkshopView: React.FC<CraftWorkshopViewProps> = ({
                 </div>
               </div>
 
-              {/* Exploded Diagram SVG */}
+              {/* Exploded Diagram SVG — Powered by extracted cutouts from uploaded puppet parts sheet */}
               <div className="my-4 w-full flex justify-center">
                 <svg
                   viewBox="0 0 620 460"
@@ -195,12 +212,18 @@ export const CraftWorkshopView: React.FC<CraftWorkshopViewProps> = ({
                   role="img"
                   aria-label="提线木偶拆解拼装图"
                 >
+                  <defs>
+                    <filter id="part-active-glow" x="-12%" y="-12%" width="124%" height="124%">
+                      <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#8E1C0E" floodOpacity="0.6" />
+                    </filter>
+                  </defs>
+
                   {/* Central vertical dashed axis */}
                   <line
                     x1={310}
-                    y1={36}
+                    y1={14}
                     x2={310}
-                    y2={420}
+                    y2={394}
                     stroke="#B9A68B"
                     strokeWidth={1.2}
                     strokeDasharray="4 4"
@@ -209,394 +232,263 @@ export const CraftWorkshopView: React.FC<CraftWorkshopViewProps> = ({
                   {/* Dashed assembly guide lines */}
                   {!isPartAssembled('arms') && (
                     <>
-                      <line x1={182} y1={185} x2={255} y2={185} stroke="#9E896D" strokeWidth={1.2} strokeDasharray="4 3" />
-                      <line x1={438} y1={185} x2={365} y2={185} stroke="#9E896D" strokeWidth={1.2} strokeDasharray="4 3" />
+                      <line x1={180} y1={190} x2={258} y2={190} stroke="#9E896D" strokeWidth={1.2} strokeDasharray="4 3" />
+                      <line x1={444} y1={165} x2={362} y2={190} stroke="#9E896D" strokeWidth={1.2} strokeDasharray="4 3" />
                     </>
                   )}
                   {!isPartAssembled('legs') && (
-                    <>
-                      <line x1={170} y1={315} x2={265} y2={285} stroke="#9E896D" strokeWidth={1.2} strokeDasharray="4 3" />
-                    </>
+                    <line x1={196} y1={336} x2={274} y2={330} stroke="#9E896D" strokeWidth={1.2} strokeDasharray="4 3" />
                   )}
                   {!isPartAssembled('costume') && (
-                    <line x1={445} y1={320} x2={360} y2={265} stroke="#9E896D" strokeWidth={1.2} strokeDasharray="4 3" />
+                    <line x1={426} y1={305} x2={358} y2={245} stroke="#9E896D" strokeWidth={1.2} strokeDasharray="4 3" />
                   )}
 
                   {/* Target Silhouette Slot on Center Axis */}
                   <g opacity={0.18} pointerEvents="none">
-                    <circle cx={310} cy={112} r={28} fill="none" stroke="#6B5B4B" strokeDasharray="3 3" />
-                    <rect x={268} y={154} width={84} height={116} rx={22} fill="none" stroke="#6B5B4B" strokeDasharray="3 3" />
-                    <rect x={274} y={276} width={72} height={98} rx={8} fill="none" stroke="#6B5B4B" strokeDasharray="3 3" />
+                    <circle cx={310} cy={118} r={34} fill="none" stroke="#6B5B4B" strokeDasharray="3 3" />
+                    <rect x={262} y={176} width={96} height={132} rx={22} fill="none" stroke="#6B5B4B" strokeDasharray="3 3" />
+                    <rect x={268} y={312} width={84} height={48} rx={8} fill="none" stroke="#6B5B4B" strokeDasharray="3 3" />
                   </g>
 
-                  {/* PART 2: TORSO (中空竹编笼腹) */}
+                  {/* PART 2: TORSO (中空竹编笼腹) + 勾牌 */}
                   <g
                     onClick={() => togglePart('torso')}
                     className="cursor-pointer transition-transform duration-300"
-                    transform={
-                      isPartAssembled('torso')
-                        ? 'translate(0, 0)'
-                        : 'translate(0, 8)'
-                    }
+                    transform={isPartAssembled('torso') ? 'translate(0, 0)' : 'translate(0, 6)'}
                   >
-                    {/* Inner orange tunic / bamboo cage */}
                     <path
-                      d="M 272 158 Q 310 144 348 158 L 352 252 Q 310 272 268 252 Z"
+                      d="M 272 178 Q 310 166 348 178 L 352 268 Q 310 286 268 268 Z"
                       fill="#E89E3C"
                       stroke={activePartId === 'torso' ? '#8E1C0E' : '#1C1612'}
                       strokeWidth={activePartId === 'torso' ? 2.6 : 1.6}
                     />
-                    {/* Bamboo weave lattice lines */}
                     <path
-                      d="M 278 175 L 342 175 M 275 198 L 345 198 M 273 222 L 347 222 M 292 155 L 288 258 M 310 152 L 310 262 M 328 155 L 332 258"
+                      d="M 278 195 L 342 195 M 275 218 L 345 218 M 273 242 L 347 242 M 292 175 L 288 274 M 310 172 L 310 278 M 328 175 L 332 274"
                       stroke="#A15D16"
                       strokeWidth={1}
                       opacity={0.55}
                     />
-                    {/* Blue inner vest flaps */}
-                    <path d="M 272 158 L 296 164 L 292 222 L 266 210 Z" fill="#4B9CD3" stroke="#1C1612" strokeWidth={1.3} />
-                    <path d="M 348 158 L 324 164 L 328 222 L 354 210 Z" fill="#4B9CD3" stroke="#1C1612" strokeWidth={1.3} />
-                    {/* Assembly pin dots */}
-                    <circle cx={278} cy={168} r={3} fill="#FBF8F1" />
-                    <circle cx={342} cy={168} r={3} fill="#FBF8F1" />
-                    <circle cx={310} cy={248} r={3} fill="#FBF8F1" />
-                    <text x={310} y={272} textAnchor="middle" className="text-[11px] fill-[#4A3B32] font-medium">
-                      竹编笼腹躯干
-                    </text>
+                    <path d="M 272 178 L 296 184 L 292 242 L 266 230 Z" fill="#4B9CD3" stroke="#1C1612" strokeWidth={1.3} />
+                    <path d="M 348 178 L 324 184 L 328 242 L 354 230 Z" fill="#4B9CD3" stroke="#1C1612" strokeWidth={1.3} />
+                    <circle cx={278} cy={188} r={3} fill="#FBF8F1" />
+                    <circle cx={342} cy={188} r={3} fill="#FBF8F1" />
+                    <circle cx={310} cy={266} r={3} fill="#FBF8F1" />
+                    {!isPartAssembled('costume') && (
+                      <text x={310} y={295} textAnchor="middle" className="text-[11px] fill-[#4A3B32] font-medium">
+                        竹编笼腹躯干
+                      </text>
+                    )}
                   </g>
 
-                  {/* PART 4: LEGS & BOOTS */}
+                  {/* Extracted Wooden Control Paddle (勾牌) from uploaded sheet */}
+                  {sheetParts && (
+                    <g opacity={0.95} pointerEvents="none">
+                      <image
+                        href={sheetParts.paddle}
+                        x={248}
+                        y={402}
+                        width={124}
+                        height={44}
+                        preserveAspectRatio="xMidYMid meet"
+                      />
+                      <text x={310} y={456} textAnchor="middle" className="text-[10.5px] fill-[#6B5B4B] font-medium">
+                        木质勾牌（操线托板）
+                      </text>
+                    </g>
+                  )}
+
+                  {/* PART 4: LEGS & BOOTS (extracted bootL & bootR) */}
                   <g
                     onClick={() => togglePart('legs')}
                     className="cursor-pointer transition-transform duration-300"
+                    filter={activePartId === 'legs' ? 'url(#part-active-glow)' : undefined}
                     transform={
                       isPartAssembled('legs')
                         ? 'translate(0, 0)'
-                        : 'translate(-155, 18)'
+                        : 'translate(-164, 6)'
                     }
                   >
-                    {/* Left Leg */}
-                    <rect
-                      x={282}
-                      y={266}
-                      width={22}
-                      height={48}
-                      rx={6}
-                      fill={
-                        role.id === 'wukong'
-                          ? '#D99344'
-                          : role.id === 'wenchou'
-                            ? '#FBF8F1'
-                            : effectiveRobeColor
-                      }
-                      stroke={activePartId === 'legs' ? '#8E1C0E' : '#1C1612'}
-                      strokeWidth={1.6}
-                    />
-                    <path
-                      d="M 281 314 L 305 314 L 306 364 L 278 364 Z"
-                      fill={role.id === 'wukong' ? '#D99344' : '#1F1916'}
-                      stroke="#1C1612"
-                      strokeWidth={1.5}
-                    />
-                    <path
-                      d="M 277 362 Q 292 368 307 362 L 307 368 Q 292 373 277 368 Z"
-                      fill={role.id === 'wukong' ? '#D99344' : '#FBF8F1'}
-                      stroke="#1C1612"
-                      strokeWidth={1.2}
-                    />
-                    {/* Right Leg */}
-                    <rect
-                      x={316}
-                      y={266}
-                      width={22}
-                      height={48}
-                      rx={6}
-                      fill={
-                        role.id === 'wukong'
-                          ? '#D99344'
-                          : role.id === 'wenchou'
-                            ? '#FBF8F1'
-                            : effectiveRobeColor
-                      }
-                      stroke={activePartId === 'legs' ? '#8E1C0E' : '#1C1612'}
-                      strokeWidth={1.6}
-                    />
-                    <path
-                      d="M 315 314 L 339 314 L 342 364 L 314 364 Z"
-                      fill={role.id === 'wukong' ? '#D99344' : '#1F1916'}
-                      stroke="#1C1612"
-                      strokeWidth={1.5}
-                    />
-                    <path
-                      d="M 313 362 Q 328 368 343 362 L 343 368 Q 328 373 313 368 Z"
-                      fill={role.id === 'wukong' ? '#D99344' : '#FBF8F1'}
-                      stroke="#1C1612"
-                      strokeWidth={1.2}
-                    />
-                    <circle cx={293} cy={274} r={2.8} fill="#FBF8F1" />
-                    <circle cx={327} cy={274} r={2.8} fill="#FBF8F1" />
+                    {sheetParts && (
+                      <>
+                        <image
+                          href={sheetParts.bootL}
+                          x={262}
+                          y={312}
+                          width={46}
+                          height={46}
+                          preserveAspectRatio="xMidYMid meet"
+                        />
+                        <image
+                          href={sheetParts.bootR}
+                          x={312}
+                          y={312}
+                          width={46}
+                          height={46}
+                          preserveAspectRatio="xMidYMid meet"
+                        />
+                      </>
+                    )}
                     {!isPartAssembled('legs') && (
-                      <text x={310} y={392} textAnchor="middle" className="text-[11px] fill-[#4A3B32] font-medium">
-                        {role.id === 'wukong' ? '猴王四肢与尾节' : '木节双腿与朝靴'}
+                      <text x={310} y={376} textAnchor="middle" className="text-[11px] fill-[#4A3B32] font-medium">
+                        木节双腿与朝靴
                       </text>
                     )}
                   </g>
 
-                  {/* PART 3: ARMS & WIDE SLEEVES */}
+                  {/* PART 3: ARMS, UPPER ARMS, WIDE SLEEVES & HANDS (extracted cutouts) */}
                   <g
                     onClick={() => togglePart('arms')}
                     className="cursor-pointer transition-transform duration-300"
+                    filter={activePartId === 'arms' ? 'url(#part-active-glow)' : undefined}
                   >
-                    {/* Left Arm */}
-                    <g
-                      transform={
-                        isPartAssembled('arms')
-                          ? 'translate(0, 0)'
-                          : 'translate(-118, 12)'
-                      }
-                    >
-                      <path
-                        d="M 272 162 L 210 176 L 216 212 L 274 196 Z"
-                        fill={role.id === 'wukong' ? '#D99344' : role.id === 'zhongkui' ? '#C82D24' : '#4B9CD3'}
-                        stroke={activePartId === 'arms' ? '#8E1C0E' : '#1C1612'}
-                        strokeWidth={1.6}
-                      />
-                      <rect
-                        x={168}
-                        y={182}
-                        width={44}
-                        height={22}
-                        rx={8}
-                        fill={role.id === 'wukong' ? '#D99344' : role.id === 'zhongkui' ? '#C82D24' : '#4B9CD3'}
-                        stroke="#1C1612"
-                        strokeWidth={1.5}
-                      />
-                      <path
-                        d="M 168 186 L 154 188 Q 148 193 154 199 L 168 201 Z"
-                        fill={role.id === 'wukong' ? '#D99344' : '#F6D8BE'}
-                        stroke="#1C1612"
-                        strokeWidth={1.4}
-                      />
-                      <circle cx={264} cy={176} r={2.8} fill="#FBF8F1" />
-                      <circle cx={214} cy={193} r={2.8} fill="#FBF8F1" />
-                    </g>
+                    {sheetParts && (
+                      <>
+                        {/* Left Arm Assembly */}
+                        <g>
+                          <image
+                            href={sheetParts.upperArmL}
+                            x={isPartAssembled('arms') ? 236 : 56}
+                            y={isPartAssembled('arms') ? 174 : 74}
+                            width={isPartAssembled('arms') ? 38 : 48}
+                            height={isPartAssembled('arms') ? 50 : 62}
+                            preserveAspectRatio="xMidYMid meet"
+                            opacity={isPartAssembled('arms') ? 0 : 1}
+                          />
+                          <image
+                            href={sheetParts.handL}
+                            x={isPartAssembled('arms') ? 180 : 126}
+                            y={isPartAssembled('arms') ? 210 : 188}
+                            width={isPartAssembled('arms') ? 32 : 38}
+                            height={isPartAssembled('arms') ? 28 : 34}
+                            transform={
+                              isPartAssembled('arms')
+                                ? 'rotate(24 196 224)'
+                                : undefined
+                            }
+                            preserveAspectRatio="xMidYMid meet"
+                          />
+                          <image
+                            href={sheetParts.sleeveL}
+                            x={isPartAssembled('arms') ? 210 : 54}
+                            y={isPartAssembled('arms') ? 168 : 150}
+                            width={isPartAssembled('arms') ? 56 : 56}
+                            height={isPartAssembled('arms') ? 94 : 96}
+                            transform={
+                              isPartAssembled('arms')
+                                ? 'rotate(56 238 215)'
+                                : undefined
+                            }
+                            preserveAspectRatio="xMidYMid meet"
+                          />
+                        </g>
 
-                    {/* Right Arm */}
-                    <g
-                      transform={
-                        isPartAssembled('arms')
-                          ? 'translate(0, 0)'
-                          : 'translate(118, 12)'
-                      }
-                    >
-                      <path
-                        d="M 348 162 L 410 176 L 404 212 L 346 196 Z"
-                        fill={role.id === 'wukong' ? '#D99344' : role.id === 'zhongkui' ? '#C82D24' : '#4B9CD3'}
-                        stroke={activePartId === 'arms' ? '#8E1C0E' : '#1C1612'}
-                        strokeWidth={1.6}
-                      />
-                      <rect
-                        x={408}
-                        y={182}
-                        width={44}
-                        height={22}
-                        rx={8}
-                        fill={role.id === 'wukong' ? '#D99344' : role.id === 'zhongkui' ? '#C82D24' : '#4B9CD3'}
-                        stroke="#1C1612"
-                        strokeWidth={1.5}
-                      />
-                      <path
-                        d="M 452 186 L 466 188 Q 472 193 466 199 L 452 201 Z"
-                        fill={role.id === 'wukong' ? '#D99344' : '#F6D8BE'}
-                        stroke="#1C1612"
-                        strokeWidth={1.4}
-                      />
-                      <circle cx={356} cy={176} r={2.8} fill="#FBF8F1" />
-                      <circle cx={406} cy={193} r={2.8} fill="#FBF8F1" />
-                    </g>
+                        {/* Right Arm Assembly */}
+                        <g>
+                          <image
+                            href={sheetParts.upperArmR}
+                            x={isPartAssembled('arms') ? 346 : 514}
+                            y={isPartAssembled('arms') ? 174 : 46}
+                            width={isPartAssembled('arms') ? 38 : 48}
+                            height={isPartAssembled('arms') ? 50 : 62}
+                            preserveAspectRatio="xMidYMid meet"
+                            opacity={isPartAssembled('arms') ? 0 : 1}
+                          />
+                          <image
+                            href={sheetParts.handR}
+                            x={isPartAssembled('arms') ? 408 : 454}
+                            y={isPartAssembled('arms') ? 210 : 148}
+                            width={isPartAssembled('arms') ? 32 : 38}
+                            height={isPartAssembled('arms') ? 28 : 34}
+                            transform={
+                              isPartAssembled('arms')
+                                ? 'rotate(-24 424 224)'
+                                : undefined
+                            }
+                            preserveAspectRatio="xMidYMid meet"
+                          />
+                          <image
+                            href={sheetParts.sleeveR}
+                            x={isPartAssembled('arms') ? 354 : 510}
+                            y={isPartAssembled('arms') ? 168 : 114}
+                            width={isPartAssembled('arms') ? 56 : 56}
+                            height={isPartAssembled('arms') ? 94 : 96}
+                            transform={
+                              isPartAssembled('arms')
+                                ? 'rotate(-56 382 215)'
+                                : undefined
+                            }
+                            preserveAspectRatio="xMidYMid meet"
+                          />
+                        </g>
+                      </>
+                    )}
+
                     {!isPartAssembled('arms') && (
                       <>
-                        <text x={115} y={232} textAnchor="middle" className="text-[11px] fill-[#4A3B32] font-medium">
-                          左袖与护腕
+                        <text x={110} y={264} textAnchor="middle" className="text-[11px] fill-[#4A3B32] font-medium">
+                          左臂与宽袖
                         </text>
-                        <text x={505} y={232} textAnchor="middle" className="text-[11px] fill-[#4A3B32] font-medium">
-                          右袖与护腕
+                        <text x={512} y={226} textAnchor="middle" className="text-[11px] fill-[#4A3B32] font-medium">
+                          右臂与宽袖
                         </text>
                       </>
                     )}
                   </g>
 
-                  {/* PART 5: OUTER COSTUME ROBE, BELT & PROP */}
+                  {/* PART 5: OUTER COSTUME ROBE (extracted robe) */}
                   <g
                     onClick={() => togglePart('costume')}
                     className="cursor-pointer transition-all duration-300"
+                    filter={activePartId === 'costume' ? 'url(#part-active-glow)' : undefined}
                     transform={
                       isPartAssembled('costume')
                         ? 'translate(0, 0)'
-                        : 'translate(182, 58) scale(0.86)'
+                        : 'translate(184, 62) scale(0.92)'
                     }
                     style={{ transformOrigin: '310px 250px' }}
                   >
-                    {role.id === 'wukong' ? (
-                      <>
-                        {/* Wukong red battle skirt + belt + golden staff */}
-                        <path
-                          d="M 272 222 L 348 222 L 358 270 L 325 276 L 295 276 L 262 270 Z"
-                          fill="#E33B3B"
-                          stroke={activePartId === 'costume' ? '#D9A441' : '#1C1612'}
-                          strokeWidth={2}
-                        />
-                        <rect x={270} y={216} width={80} height={12} fill="#1C1612" />
-                        {showProp && (
-                          <g transform={isPartAssembled('costume') ? 'translate(466, 190) rotate(12)' : 'translate(310, 345) rotate(90)'}>
-                            <rect x={-4} y={-54} width={8} height={108} rx={3} fill="#C8321C" stroke="#1C1612" strokeWidth={1.3} />
-                            <rect x={-4.5} y={-54} width={9} height={14} rx={2} fill="#F3C63F" stroke="#1C1612" strokeWidth={1.2} />
-                            <rect x={-4.5} y={40} width={9} height={14} rx={2} fill="#F3C63F" stroke="#1C1612" strokeWidth={1.2} />
-                          </g>
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        {/* Standard Wide Robe Body & Sleeves */}
-                        <path
-                          d="M 270 154 Q 310 146 350 154 L 354 240 L 368 332 Q 310 344 252 332 L 266 240 Z"
-                          fill={effectiveRobeColor}
-                          stroke={activePartId === 'costume' ? '#D9A441' : '#1C1612'}
-                          strokeWidth={activePartId === 'costume' ? 2.6 : 1.7}
-                          opacity={0.96}
-                        />
-                        {isPartAssembled('costume') && (
-                          <>
-                            <path d="M 272 158 L 204 176 L 210 218 L 274 198 Z" fill={effectiveRobeColor} stroke="#1C1612" strokeWidth={1.6} />
-                            <path d="M 348 158 L 416 176 L 410 218 L 346 198 Z" fill={effectiveRobeColor} stroke="#1C1612" strokeWidth={1.6} />
-                          </>
-                        )}
-                        {role.id !== 'wenchou' && (
-                          <>
-                            <rect x={288} y={176} width={44} height={36} rx={3} fill="#1D4E89" stroke="#D9A441" strokeWidth={2.2} />
-                            <circle cx={310} cy={191} r={9} fill="#F4C430" />
-                            <path d="M 292 206 Q 310 196 328 206 L 328 210 L 292 210 Z" fill="#56B881" />
-                            <path
-                              d="M 255 306 Q 282 296 310 306 Q 338 296 365 306 L 367 331 Q 310 342 253 331 Z"
-                              fill={role.id === 'zhongkui' ? '#D9E27B' : '#2F88B8'}
-                              stroke="#1C1612"
-                              strokeWidth={1.3}
-                            />
-                            <path
-                              d="M 266 226 Q 310 240 354 226 L 355 236 Q 310 250 265 236 Z"
-                              fill="#78522E"
-                              stroke="#1C1612"
-                              strokeWidth={1.4}
-                            />
-                          </>
-                        )}
-                        {role.id === 'wenchou' && (
-                          <rect x={302} y={224} width={32} height={36} rx={6} fill="#D93B2B" stroke="#1C1612" strokeWidth={1.4} />
-                        )}
-                        {role.id === 'caishen' && (
-                          <rect x={332} y={232} width={16} height={22} rx={2} fill="#D42F1E" stroke="#1C1612" strokeWidth={1.2} />
-                        )}
-                        {showProp && (
-                          <g
-                            transform={
-                              isPartAssembled('costume')
-                                ? 'translate(460, 188) rotate(-14)'
-                                : 'translate(335, 368)'
-                            }
-                          >
-                            <path
-                              d="M 0 2 L -18 -26 A 30 30 0 0 1 18 -26 Z"
-                              fill="#F4D37C"
-                              stroke="#78350F"
-                              strokeWidth={1.4}
-                            />
-                            <line x1={0} y1={2} x2={-8} y2={-24} stroke="#8C6526" strokeWidth={0.9} />
-                            <line x1={0} y1={2} x2={0} y2={-26} stroke="#8C6526" strokeWidth={0.9} />
-                            <line x1={0} y1={2} x2={8} y2={-24} stroke="#8C6526" strokeWidth={0.9} />
-                          </g>
-                        )}
-                      </>
+                    {sheetParts && (
+                      <image
+                        href={sheetParts.robe}
+                        x={242}
+                        y={176}
+                        width={136}
+                        height={146}
+                        preserveAspectRatio="xMidYMid meet"
+                      />
                     )}
-
                     {!isPartAssembled('costume') && (
-                      <text x={310} y={398} textAnchor="middle" className="text-[12px] fill-[#4A3B32] font-medium">
-                        {role.id === 'wukong' ? '红腰裙与金箍棒' : '戏袍补服与道具'}
+                      <text x={310} y={342} textAnchor="middle" className="text-[11.5px] fill-[#4A3B32] font-medium">
+                        红袍补服与腰带
                       </text>
                     )}
                   </g>
 
-                  {/* PART 1: HEAD & HAT */}
+                  {/* PART 1: HEAD & HAT (extracted head) */}
                   <g
                     onClick={() => togglePart('head')}
                     className="cursor-pointer transition-transform duration-300"
+                    filter={activePartId === 'head' ? 'url(#part-active-glow)' : undefined}
                     transform={
                       isPartAssembled('head')
                         ? 'translate(0, 0)'
-                        : 'translate(0, -46)'
+                        : 'translate(310, 96) scale(0.84) translate(-310, -124)'
                     }
                   >
-                    {role.id === 'wukong' ? (
-                      <>
-                        <path d="M 284 114 Q 280 82 310 76 Q 340 82 336 114 Q 334 138 310 140 Q 286 138 284 114 Z" fill="#D99344" stroke="#1C1612" strokeWidth={1.7} />
-                        <path d="M 290 104 Q 300 92 310 102 Q 320 92 330 104 Q 332 124 310 128 Q 288 124 290 104 Z" fill="#E33B3B" stroke="#1C1612" strokeWidth={1.3} />
-                        <ellipse cx={310} cy={124} rx={15} ry={11} fill="#FBE5CC" />
-                        <circle cx={301} cy={110} r={5} fill="#FACC15" stroke="#1C1612" strokeWidth={1.2} />
-                        <circle cx={319} cy={110} r={5} fill="#FACC15" stroke="#1C1612" strokeWidth={1.2} />
-                        <circle cx={301} cy={110} r={2.8} fill="#1C1612" />
-                        <circle cx={319} cy={110} r={2.8} fill="#1C1612" />
-                      </>
-                    ) : (
-                      <>
-                        <ellipse cx={280} cy={112} rx={6} ry={9} fill="#F9DEC9" stroke="#1C1612" strokeWidth={1.4} />
-                        <ellipse cx={340} cy={112} rx={6} ry={9} fill="#F9DEC9" stroke="#1C1612" strokeWidth={1.4} />
-                        <ellipse
-                          cx={310}
-                          cy={110}
-                          rx={27}
-                          ry={28}
-                          fill="#FCE5D2"
-                          stroke={activePartId === 'head' ? '#8E1C0E' : '#1C1612'}
-                          strokeWidth={activePartId === 'head' ? 2.5 : 1.7}
-                        />
-                        {role.id === 'zhongkui' ? (
-                          <>
-                            <path d="M 288 96 Q 300 104 310 92 Q 320 104 332 96 L 330 110 L 290 110 Z" fill="#C82D24" />
-                            <circle cx={300} cy={108} r={4.5} fill="#FFF" stroke="#1C1612" strokeWidth={1.3} />
-                            <circle cx={320} cy={108} r={4.5} fill="#FFF" stroke="#1C1612" strokeWidth={1.3} />
-                            <circle cx={300} cy={108} r={2.4} fill="#1C1612" />
-                            <circle cx={320} cy={108} r={2.4} fill="#1C1612" />
-                            <path d="M 285 116 L 274 122 L 282 132 L 276 146 L 296 150 L 310 162 L 324 150 L 344 146 L 338 132 L 346 122 L 335 116 Z" fill="#1E1916" />
-                            <path d="M 288 90 Q 262 82 270 64 Q 282 70 290 80 Z" fill="#F3C63F" stroke="#1C1612" strokeWidth={1.4} />
-                            <path d="M 332 90 Q 358 82 350 64 Q 338 70 330 80 Z" fill="#F3C63F" stroke="#1C1612" strokeWidth={1.4} />
-                            <path d="M 287 94 L 291 68 Q 310 60 329 68 L 333 94 Z" fill="#F3C63F" stroke="#1C1612" strokeWidth={1.6} />
-                            <circle cx={310} cy={79} r={5} fill="#0EA5E9" stroke="#1C1612" strokeWidth={1.4} />
-                          </>
-                        ) : (
-                          <>
-                            <path d="M 292 100 Q 298 95 304 100" fill="none" stroke="#1C1612" strokeWidth={2.2} strokeLinecap="round" />
-                            <path d="M 316 100 Q 322 95 328 100" fill="none" stroke="#1C1612" strokeWidth={2.2} strokeLinecap="round" />
-                            <circle cx={298} cy={107} r={4} fill="#1C1612" />
-                            <circle cx={322} cy={107} r={4} fill="#1C1612" />
-                            <ellipse cx={310} cy={115} rx={6} ry={5} fill="#D4261A" stroke="#1C1612" strokeWidth={1.1} />
-                            <path d="M 301 126 Q 310 133 319 126" fill="none" stroke="#1C1612" strokeWidth={1.8} strokeLinecap="round" />
-                            {role.id === 'wenchou' ? (
-                              <>
-                                <path d="M 278 96 L 286 86 L 334 86 L 342 96 L 336 104 L 284 104 Z" fill="#368BC1" stroke="#1C1612" strokeWidth={1.4} />
-                                <path d="M 290 90 L 296 64 Q 310 58 324 64 L 330 90 Z" fill="#368BC1" stroke="#1C1612" strokeWidth={1.5} />
-                                <path d="M 292 88 Q 310 80 328 88" fill="none" stroke="#FBF8F1" strokeWidth={3} strokeLinecap="round" />
-                              </>
-                            ) : (
-                              <>
-                                <ellipse cx={270} cy={86} rx={16} ry={8.5} transform="rotate(-12 270 86)" fill="#D42F1E" stroke="#1C1612" strokeWidth={1.4} />
-                                <ellipse cx={350} cy={86} rx={16} ry={8.5} transform="rotate(12 350 86)" fill="#D42F1E" stroke="#1C1612" strokeWidth={1.4} />
-                                <path d="M 285 94 L 289 68 Q 310 60 331 68 L 335 94 Z" fill="#D42F1E" stroke="#1C1612" strokeWidth={1.6} />
-                                <path d="M 283 94 Q 310 88 337 94" fill="none" stroke="#F4D37C" strokeWidth={4.5} strokeLinecap="round" />
-                                <circle cx={310} cy={79} r={5} fill="#34D399" stroke="#F4D37C" strokeWidth={1.8} />
-                              </>
-                            )}
-                          </>
-                        )}
-                      </>
+                    {sheetParts && (
+                      <image
+                        href={sheetParts.head}
+                        x={242}
+                        y={36}
+                        width={136}
+                        height={176}
+                        preserveAspectRatio="xMidYMid meet"
+                      />
+                    )}
+                    {!isPartAssembled('head') && (
+                      <text x={310} y={226} textAnchor="middle" className="text-[11.5px] fill-[#4A3B32] font-medium">
+                        冠帽偶头与须髯
+                      </text>
                     )}
                   </g>
                 </svg>
@@ -807,6 +699,7 @@ export const CraftWorkshopView: React.FC<CraftWorkshopViewProps> = ({
                 highlightedStringId={activeString.id}
                 robeColorOverride={robeColorOverride ?? undefined}
                 showProp={showProp}
+                puppetImageSrc="/assets/aistudio/cb3d2d7a51291f971bde18995ff34368_c328ed88.png"
               />
             </div>
 

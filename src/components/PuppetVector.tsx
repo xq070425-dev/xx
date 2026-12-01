@@ -1,6 +1,15 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { DEFAULT_POSE } from '../data/puppetData';
 import { PuppetPose, PuppetRole } from '../types/puppet';
+import {
+  CaishenExplodedParts,
+  loadBackgroundRemovedImage,
+  loadCaishenExplodedParts,
+  loadWenchouExplodedParts,
+  loadZhongkuiExplodedParts,
+  WenchouExplodedParts,
+  ZhongkuiExplodedParts,
+} from './UploadedPuppetImage';
 
 interface PuppetVectorProps {
   role: PuppetRole;
@@ -10,6 +19,10 @@ interface PuppetVectorProps {
   highlightedStringId?: string | null;
   robeColorOverride?: string;
   showProp?: boolean;
+  puppetImageSrc?: string;
+  articulatedSheetSrc?: string;
+  caishenSheetSrc?: string;
+  wenchouSheetSrc?: string;
   className?: string;
   onPaddlePointerDown?: (e: React.PointerEvent<SVGGElement>) => void;
 }
@@ -34,9 +47,86 @@ export const PuppetVector: React.FC<PuppetVectorProps> = ({
   highlightedStringId = null,
   robeColorOverride,
   showProp = true,
+  puppetImageSrc,
+  articulatedSheetSrc,
+  caishenSheetSrc,
+  wenchouSheetSrc,
   className = 'w-full h-full',
   onPaddlePointerDown,
 }) => {
+  const [resolvedPuppetSrc, setResolvedPuppetSrc] = useState<string | null>(
+    puppetImageSrc ?? null,
+  );
+  const [articulatedParts, setArticulatedParts] = useState<ZhongkuiExplodedParts | null>(null);
+  const [caishenParts, setCaishenParts] = useState<CaishenExplodedParts | null>(null);
+  const [wenchouParts, setWenchouParts] = useState<WenchouExplodedParts | null>(null);
+
+  useEffect(() => {
+    if (!puppetImageSrc) {
+      setResolvedPuppetSrc(null);
+      return;
+    }
+    let active = true;
+    loadBackgroundRemovedImage(puppetImageSrc)
+      .then((url) => {
+        if (active) setResolvedPuppetSrc(url);
+      })
+      .catch(() => {
+        if (active) setResolvedPuppetSrc(puppetImageSrc);
+      });
+    return () => {
+      active = false;
+    };
+  }, [puppetImageSrc]);
+
+  useEffect(() => {
+    if (!articulatedSheetSrc) {
+      setArticulatedParts(null);
+      return;
+    }
+    let active = true;
+    loadZhongkuiExplodedParts(articulatedSheetSrc)
+      .then((parts) => {
+        if (active) setArticulatedParts(parts);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [articulatedSheetSrc]);
+
+  useEffect(() => {
+    if (!caishenSheetSrc) {
+      setCaishenParts(null);
+      return;
+    }
+    let active = true;
+    loadCaishenExplodedParts(caishenSheetSrc)
+      .then((parts) => {
+        if (active) setCaishenParts(parts);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [caishenSheetSrc]);
+
+  useEffect(() => {
+    if (!wenchouSheetSrc) {
+      setWenchouParts(null);
+      return;
+    }
+    let active = true;
+    loadWenchouExplodedParts(wenchouSheetSrc)
+      .then((parts) => {
+        if (active) setWenchouParts(parts);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [wenchouSheetSrc]);
+
   const primaryRobe = robeColorOverride ?? role.colorPrimary;
   const secondaryColor = role.colorSecondary;
   const accentColor = role.colorAccent;
@@ -141,22 +231,48 @@ export const PuppetVector: React.FC<PuppetVectorProps> = ({
   const getPaddlePin = (dx: number, dy = 0) =>
     rotatePoint(paddleCx + dx, paddleCy + dy, paddleCx, paddleCy, paddleTilt);
 
-  const stringsList = [
-    { id: 'head-center', from: getPaddlePin(0, -4), to: crownAnchor },
-    { id: 'ear-left', from: getPaddlePin(-28, -2), to: leftEarAnchor },
-    { id: 'ear-right', from: getPaddlePin(28, -2), to: rightEarAnchor },
-    { id: 'shoulder-left', from: getPaddlePin(-44, 4), to: leftShoulder },
-    { id: 'shoulder-right', from: getPaddlePin(44, 4), to: rightShoulder },
-    { id: 'hand-left', from: getPaddlePin(-66, 8), to: leftWrist },
-    { id: 'hand-right', from: getPaddlePin(66, 8), to: rightWrist },
-    { id: 'leg-left', from: getPaddlePin(-18, 10), to: leftKnee },
-    { id: 'leg-right', from: getPaddlePin(18, 10), to: rightKnee },
-    {
-      id: 'waist-back',
-      from: getPaddlePin(10, 12),
-      to: toWorldFromTorso(0, 42),
-    },
-  ];
+  const imgDx = pose.paddleX * 0.9;
+  const imgDy = pose.paddleY * 0.8;
+  const imgTilt =
+    bodyTilt +
+    pose.headNod * 0.25 +
+    (pose.rightLegLift - pose.leftLegLift) * 0.12 +
+    (pose.leftArmRaise - pose.rightArmRaise) * 0.06;
+
+  const toImageWorld = (lx: number, ly: number) => {
+    const r = rotatePoint(lx, ly, 180, 256, imgTilt);
+    return { x: r.x + imgDx, y: r.y + imgDy };
+  };
+
+  const stringsList = puppetImageSrc
+    ? [
+        { id: 'head-center', from: getPaddlePin(0, -4), to: toImageWorld(180, 88) },
+        { id: 'ear-left', from: getPaddlePin(-28, -2), to: toImageWorld(134, 137) },
+        { id: 'ear-right', from: getPaddlePin(28, -2), to: toImageWorld(226, 137) },
+        { id: 'shoulder-left', from: getPaddlePin(-44, 4), to: toImageWorld(149, 247) },
+        { id: 'shoulder-right', from: getPaddlePin(44, 4), to: toImageWorld(211, 247) },
+        { id: 'hand-left', from: getPaddlePin(-66, 8), to: toImageWorld(84, 269) },
+        { id: 'hand-right', from: getPaddlePin(66, 8), to: toImageWorld(276, 269) },
+        { id: 'leg-left', from: getPaddlePin(-18, 10), to: toImageWorld(158, 371) },
+        { id: 'leg-right', from: getPaddlePin(18, 10), to: toImageWorld(202, 371) },
+        { id: 'waist-back', from: getPaddlePin(10, 12), to: toImageWorld(180, 314) },
+      ]
+    : [
+        { id: 'head-center', from: getPaddlePin(0, -4), to: crownAnchor },
+        { id: 'ear-left', from: getPaddlePin(-28, -2), to: leftEarAnchor },
+        { id: 'ear-right', from: getPaddlePin(28, -2), to: rightEarAnchor },
+        { id: 'shoulder-left', from: getPaddlePin(-44, 4), to: leftShoulder },
+        { id: 'shoulder-right', from: getPaddlePin(44, 4), to: rightShoulder },
+        { id: 'hand-left', from: getPaddlePin(-66, 8), to: leftWrist },
+        { id: 'hand-right', from: getPaddlePin(66, 8), to: rightWrist },
+        { id: 'leg-left', from: getPaddlePin(-18, 10), to: leftKnee },
+        { id: 'leg-right', from: getPaddlePin(18, 10), to: rightKnee },
+        {
+          id: 'waist-back',
+          from: getPaddlePin(10, 12),
+          to: toWorldFromTorso(0, 42),
+        },
+      ];
 
   const isAnyHighlighted = Boolean(highlightedStringId);
 
@@ -248,7 +364,416 @@ export const PuppetVector: React.FC<PuppetVectorProps> = ({
       )}
 
       {/* PUPPET BODY */}
-      <g filter="url(#puppet-shadow)">
+      {wenchouSheetSrc && wenchouParts ? (
+        <g filter="url(#puppet-shadow)">
+          {/* Articulated Legs & Shoes */}
+          <g>
+            <g transform={`translate(${leftHip.x}, ${leftHip.y}) rotate(${bodyTilt * 0.4 - pose.leftLegLift})`}>
+              <g transform={`rotate(${pose.leftLegLift * 0.35}, -4, 34)`}>
+                <image
+                  href={wenchouParts.legL}
+                  x={-36}
+                  y={28}
+                  width={46}
+                  height={32}
+                  preserveAspectRatio="xMidYMid meet"
+                />
+              </g>
+            </g>
+
+            <g transform={`translate(${rightHip.x}, ${rightHip.y}) rotate(${bodyTilt * 0.4 + pose.rightLegLift})`}>
+              <g transform={`rotate(${-pose.rightLegLift * 0.35}, 4, 34)`}>
+                <image
+                  href={wenchouParts.legR}
+                  x={-10}
+                  y={28}
+                  width={46}
+                  height={32}
+                  preserveAspectRatio="xMidYMid meet"
+                />
+              </g>
+            </g>
+          </g>
+
+          {/* Articulated Left Arm (Blue Wide Sleeve + Hand) */}
+          <g transform={`translate(${leftShoulder.x}, ${leftShoulder.y}) rotate(${leftUpperAngle})`}>
+            <g transform={`translate(-55, 40) rotate(${pose.leftForearmBend})`}>
+              <image
+                href={wenchouParts.handL}
+                x={-23}
+                y={-9}
+                width={28}
+                height={22}
+                preserveAspectRatio="xMidYMid meet"
+              />
+            </g>
+            <image
+              href={wenchouParts.sleeveL}
+              x={-64}
+              y={-12}
+              width={84}
+              height={104}
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+
+          {/* Articulated Right Arm (Blue Wide Sleeve + Hand + Folding Fan) */}
+          <g transform={`translate(${rightShoulder.x}, ${rightShoulder.y}) rotate(${rightUpperAngle})`}>
+            <g transform={`translate(55, 40) rotate(${-pose.rightForearmBend})`}>
+              <image
+                href={wenchouParts.handR}
+                x={-5}
+                y={-9}
+                width={28}
+                height={22}
+                preserveAspectRatio="xMidYMid meet"
+              />
+              {showProp && (
+                <image
+                  href={wenchouParts.fan}
+                  x={10}
+                  y={-28}
+                  width={36}
+                  height={26}
+                  transform="rotate(-14 22 -10)"
+                  preserveAspectRatio="xMidYMid meet"
+                />
+              )}
+            </g>
+            <image
+              href={wenchouParts.sleeveR}
+              x={-20}
+              y={-12}
+              width={84}
+              height={104}
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+
+          {/* Articulated Torso & Blue Robe with Red Satchel */}
+          <g transform={`translate(${torsoPivotX}, ${torsoPivotY}) rotate(${bodyTilt}) translate(${-torsoPivotX}, ${-torsoPivotY})`}>
+            <image
+              href={wenchouParts.robe}
+              x={bodyCenterX - 66}
+              y={bodyBaseY - 34}
+              width={132}
+              height={174}
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+
+          {/* Articulated Head & Blue Cap */}
+          <g
+            transform={`translate(${headPivotWorld.x}, ${headPivotWorld.y}) rotate(${headTotalAngle}) scale(${1 - Math.abs(pose.headTurn) * 0.004}, 1)`}
+          >
+            <image
+              href={wenchouParts.head}
+              x={-43}
+              y={-84}
+              width={86}
+              height={98}
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+        </g>
+      ) : caishenSheetSrc && caishenParts ? (
+        <g filter="url(#puppet-shadow)">
+          {/* Articulated Legs & Boots */}
+          <g>
+            <g transform={`translate(${leftHip.x}, ${leftHip.y}) rotate(${bodyTilt * 0.4 - pose.leftLegLift})`}>
+              <g transform={`rotate(${pose.leftLegLift * 0.35}, -4, 34)`}>
+                <image
+                  href={caishenParts.legL}
+                  x={-26}
+                  y={-6}
+                  width={42}
+                  height={94}
+                  preserveAspectRatio="xMidYMid meet"
+                />
+              </g>
+            </g>
+
+            <g transform={`translate(${rightHip.x}, ${rightHip.y}) rotate(${bodyTilt * 0.4 + pose.rightLegLift})`}>
+              <g transform={`rotate(${-pose.rightLegLift * 0.35}, 4, 34)`}>
+                <image
+                  href={caishenParts.legR}
+                  x={-16}
+                  y={-6}
+                  width={42}
+                  height={94}
+                  preserveAspectRatio="xMidYMid meet"
+                />
+              </g>
+            </g>
+          </g>
+
+          {/* Articulated Left Arm (Red Wide Sleeve + Blue Cuff + Hand) */}
+          <g transform={`translate(${leftShoulder.x}, ${leftShoulder.y}) rotate(${leftUpperAngle - 16})`}>
+            <image
+              href={caishenParts.sleeveL}
+              x={-60}
+              y={-13}
+              width={64}
+              height={74}
+              preserveAspectRatio="xMidYMid meet"
+            />
+            <g transform={`translate(-56, 12) rotate(${pose.leftForearmBend})`}>
+              <image
+                href={caishenParts.handL}
+                x={-24}
+                y={-11}
+                width={26}
+                height={24}
+                preserveAspectRatio="xMidYMid meet"
+              />
+            </g>
+          </g>
+
+          {/* Articulated Right Arm (Red Wide Sleeve + Blue Cuff + Hand + Folding Fan) */}
+          <g transform={`translate(${rightShoulder.x}, ${rightShoulder.y}) rotate(${rightUpperAngle + 16})`}>
+            <image
+              href={caishenParts.sleeveR}
+              x={-4}
+              y={-13}
+              width={64}
+              height={74}
+              preserveAspectRatio="xMidYMid meet"
+            />
+            <g transform={`translate(56, 12) rotate(${-pose.rightForearmBend})`}>
+              <image
+                href={caishenParts.handR}
+                x={-2}
+                y={-11}
+                width={26}
+                height={24}
+                preserveAspectRatio="xMidYMid meet"
+              />
+              {showProp && (
+                <image
+                  href={caishenParts.fan}
+                  x={10}
+                  y={-30}
+                  width={34}
+                  height={22}
+                  transform="rotate(-14 22 -12)"
+                  preserveAspectRatio="xMidYMid meet"
+                />
+              )}
+            </g>
+          </g>
+
+          {/* Articulated Torso & Red Robe */}
+          <g transform={`translate(${torsoPivotX}, ${torsoPivotY}) rotate(${bodyTilt}) translate(${-torsoPivotX}, ${-torsoPivotY})`}>
+            <image
+              href={caishenParts.robe}
+              x={bodyCenterX - 67}
+              y={bodyBaseY - 34}
+              width={134}
+              height={160}
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+
+          {/* Articulated Head & Double-Wing Official Hat */}
+          <g
+            transform={`translate(${headPivotWorld.x}, ${headPivotWorld.y}) rotate(${headTotalAngle}) scale(${1 - Math.abs(pose.headTurn) * 0.004}, 1)`}
+          >
+            <image
+              href={caishenParts.head}
+              x={-66}
+              y={-92}
+              width={132}
+              height={114}
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+        </g>
+      ) : articulatedSheetSrc && articulatedParts ? (
+        <g filter="url(#puppet-shadow)">
+          {/* Articulated Legs & Boots */}
+          <g>
+            <g transform={`translate(${leftHip.x}, ${leftHip.y}) rotate(${bodyTilt * 0.4 - pose.leftLegLift})`}>
+              <g transform={`rotate(${pose.leftLegLift * 0.35}, -6, 30)`}>
+                <image
+                  href={articulatedParts.bootL}
+                  x={-34}
+                  y={16}
+                  width={56}
+                  height={56}
+                  preserveAspectRatio="xMidYMid meet"
+                />
+              </g>
+            </g>
+
+            <g transform={`translate(${rightHip.x}, ${rightHip.y}) rotate(${bodyTilt * 0.4 + pose.rightLegLift})`}>
+              <g transform={`rotate(${-pose.rightLegLift * 0.35}, 6, 30)`}>
+                <image
+                  href={articulatedParts.bootR}
+                  x={-22}
+                  y={16}
+                  width={56}
+                  height={56}
+                  preserveAspectRatio="xMidYMid meet"
+                />
+              </g>
+            </g>
+          </g>
+
+          {/* Articulated Left Arm (Upper Arm + Wide Sleeve + Forearm/Hand) */}
+          <g transform={`translate(${leftShoulder.x}, ${leftShoulder.y}) rotate(${leftUpperAngle})`}>
+            <g transform="rotate(64)">
+              <image
+                href={articulatedParts.upperArmL}
+                x={-16}
+                y={-8}
+                width={28}
+                height={42}
+                preserveAspectRatio="xMidYMid meet"
+              />
+              <image
+                href={articulatedParts.sleeveL}
+                x={-25}
+                y={-8}
+                width={50}
+                height={86}
+                preserveAspectRatio="xMidYMid meet"
+              />
+            </g>
+            <g transform={`translate(-42, 18) rotate(${pose.leftForearmBend})`}>
+              <image
+                href={articulatedParts.handL}
+                x={-50}
+                y={-10}
+                width={28}
+                height={26}
+                preserveAspectRatio="xMidYMid meet"
+              />
+            </g>
+          </g>
+
+          {/* Articulated Right Arm (Upper Arm + Wide Sleeve + Forearm/Hand + Prop) */}
+          <g transform={`translate(${rightShoulder.x}, ${rightShoulder.y}) rotate(${rightUpperAngle})`}>
+            <g transform="rotate(-64)">
+              <image
+                href={articulatedParts.upperArmR}
+                x={-12}
+                y={-8}
+                width={28}
+                height={42}
+                preserveAspectRatio="xMidYMid meet"
+              />
+              <image
+                href={articulatedParts.sleeveR}
+                x={-25}
+                y={-8}
+                width={50}
+                height={86}
+                preserveAspectRatio="xMidYMid meet"
+              />
+            </g>
+            <g transform={`translate(42, 18) rotate(${-pose.rightForearmBend})`}>
+              <image
+                href={articulatedParts.handR}
+                x={22}
+                y={-10}
+                width={28}
+                height={26}
+                preserveAspectRatio="xMidYMid meet"
+              />
+              {showProp && (
+                <g transform="translate(44, 0)">
+                  {(role.propType === 'fan' || role.propType === 'satchel') && (
+                    <g transform="rotate(-18)">
+                      <path
+                        d="M 0 2 L -16 -24 A 28 28 0 0 1 18 -22 Z"
+                        fill="#F4D37C"
+                        stroke="#78350F"
+                        strokeWidth={1.4}
+                      />
+                      <line x1={0} y1={2} x2={-8} y2={-22} stroke="#8C6526" strokeWidth={0.9} />
+                      <line x1={0} y1={2} x2={1} y2={-24} stroke="#8C6526" strokeWidth={0.9} />
+                      <line x1={0} y1={2} x2={10} y2={-22} stroke="#8C6526" strokeWidth={0.9} />
+                    </g>
+                  )}
+                  {role.propType === 'staff' && (
+                    <g transform="rotate(14)">
+                      <rect x={-3} y={-56} width={6} height={106} rx={3} fill="#C8321C" stroke="#1C1612" strokeWidth={1.3} />
+                      <rect x={-3.5} y={-56} width={7} height={14} rx={2} fill="#F3C63F" stroke="#1C1612" strokeWidth={1.2} />
+                      <rect x={-3.5} y={36} width={7} height={14} rx={2} fill="#F3C63F" stroke="#1C1612" strokeWidth={1.2} />
+                    </g>
+                  )}
+                  {role.propType === 'sword' && (
+                    <g transform="rotate(-12)">
+                      <path d="M -3 -58 L 0 -68 L 3 -58 L 3 10 L -3 10 Z" fill="#E2E8F0" stroke="#1C1612" strokeWidth={1.3} />
+                      <rect x={-10} y={8} width={20} height={5} rx={2} fill="#E6B84D" stroke="#1C1612" strokeWidth={1.2} />
+                      <rect x={-2.5} y={13} width={5} height={14} fill="#5C3A1B" stroke="#1C1612" strokeWidth={1.2} />
+                    </g>
+                  )}
+                </g>
+              )}
+            </g>
+          </g>
+
+          {/* Articulated Torso & Robe */}
+          <g transform={`translate(${torsoPivotX}, ${torsoPivotY}) rotate(${bodyTilt}) translate(${-torsoPivotX}, ${-torsoPivotY})`}>
+            <image
+              href={articulatedParts.robe}
+              x={bodyCenterX - 66}
+              y={bodyBaseY - 34}
+              width={132}
+              height={146}
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+
+          {/* Articulated Head & Hat */}
+          <g
+            transform={`translate(${headPivotWorld.x}, ${headPivotWorld.y}) rotate(${headTotalAngle}) scale(${1 - Math.abs(pose.headTurn) * 0.004}, 1)`}
+          >
+            <image
+              href={articulatedParts.head}
+              x={-59}
+              y={-86}
+              width={118}
+              height={154}
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+        </g>
+      ) : puppetImageSrc ? (
+        <g>
+          <g
+            filter="url(#puppet-shadow)"
+            transform={`translate(${imgDx}, ${imgDy}) rotate(${imgTilt} 180 256)`}
+          >
+            <image
+              href={resolvedPuppetSrc ?? puppetImageSrc}
+              x={60}
+              y={76}
+              width={240}
+              height={360}
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+          {showStrings &&
+            highlightedStringId &&
+            stringsList
+              .filter((s) => s.id === highlightedStringId)
+              .map((s) => (
+                <circle
+                  key={`fg-${s.id}`}
+                  cx={s.to.x}
+                  cy={s.to.y}
+                  r={4.8}
+                  fill="#FBBF24"
+                  stroke="#8E1C0E"
+                  strokeWidth={1.6}
+                  pointerEvents="none"
+                />
+              ))}
+        </g>
+      ) : (
+        <g filter="url(#puppet-shadow)">
         {/* Monkey Tail for Wukong */}
         {isWukong && (
           <g transform={`translate(${torsoPivotX}, ${torsoPivotY}) rotate(${bodyTilt}) translate(${-torsoPivotX}, ${-torsoPivotY})`}>
@@ -790,6 +1315,7 @@ export const PuppetVector: React.FC<PuppetVectorProps> = ({
           )}
         </g>
       </g>
+      )}
     </svg>
   );
 };
